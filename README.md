@@ -60,3 +60,14 @@ Es un prototipo evolutivo: la interfaz y la lógica de estados se reutilizarán 
 Están en la carpeta `docs/capturas/`.
 
 Video explicativo de la actividad 4 incluido en el informe de entrega 
+
+## Mantenimiento: reingeniería (Actividad 6)
+
+En la versión v2.0 se aplicó la técnica de **reingeniería** (reestructuración del código) sin cambiar el comportamiento de la aplicación:
+
+- `index.html` contiene solo la estructura HTML.
+- `css/estilos.css` contiene la presentación.
+- `js/utilidades.js`, `js/datos.js`, `js/vistas.js`, `js/acciones.js` y `js/app.js` separan la lógica por responsabilidad.
+- `pruebas/regresion.js` contiene 20 pruebas de regresión que se ejecutan en la consola del navegador.
+
+La línea base está etiquetada como `v1.0` y la versión reestructurada como `v2.0`. El detalle está en [`docs/REINGENIERIA.md`](docs/REINGENIERIA.md).
