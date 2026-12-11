@@ -31,41 +31,11 @@
 </div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
+<script src="js/utilidades.js"></script>
+<script src="js/datos.js"></script>
 <script>
-const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const $=s=>document.querySelector(s);
-const now=()=>{const d=new Date();return d.toISOString().slice(0,10)+' '+d.toTimeString().slice(0,5)};
-const seed=()=>({me:null,
- users:[{id:'USR-001',nombre:'Lizeth Cuta',rol:'qa',email:'lizeth@qatcmm.co',pass:'qa2026'},{id:'USR-002',nombre:'Juan Gil',rol:'dev',email:'juan@qatcmm.co',pass:'dev2026'}],
- projects:[{id:'PRJ-2026',nombre:'Módulo Mantenimiento Salud',desc:'Sistema de auditoría de facturación'}],
- cases:[
-  {id:'TC-101',pid:'PRJ-2026',titulo:'Verificar cálculo de copago de usuario',req:'RF-04',pre:'Usuario activo en base de datos',pri:'Alta',est:'Fallido',ver:2,
-   steps:[{a:'Enviar trama XML con servicio liquidado',r:'Respuesta HTTP 200 con valor calculado'},{a:'Consultar el copago en pantalla',r:'El valor coincide con la tarifa vigente'}],
-   hist:[{v:1,f:'2026-09-02',n:'Creación del caso'},{v:2,f:'2026-09-05',n:'Se agregó el paso de consulta en pantalla'}]},
-  {id:'TC-102',pid:'PRJ-2026',titulo:'Rechazar inicio de sesión con clave inválida',req:'RF-01',pre:'Usuario registrado',pri:'Media',est:'Aprobado',ver:1,
-   steps:[{a:'Ingresar correo válido y clave incorrecta',r:'El sistema muestra el mensaje de error'}],hist:[{v:1,f:'2026-09-02',n:'Creación del caso'}]},
-  {id:'TC-103',pid:'PRJ-2026',titulo:'Exportar reporte de auditoría a CSV',req:'RF-09',pre:'Existen ejecuciones registradas',pri:'Baja',est:'Diseñado',ver:1,
-   steps:[{a:'Abrir Reportes y descargar el CSV',r:'El archivo contiene una fila por ejecución'}],hist:[{v:1,f:'2026-09-06',n:'Creación del caso'}]}],
- execs:[{id:'EJ-888',cid:'TC-102',fecha:'2026-09-04 10:10',res:'APROBADA',obs:'Sin novedades',ev:'',img:'',by:'USR-001',rs:[{ok:true,n:'Mensaje de error mostrado'}]},
-  {id:'EJ-889',cid:'TC-101',fecha:'2026-09-05 16:30',res:'FALLIDA',obs:'Time-out en el servicio web de liquidación',ev:'log_timeout.txt',img:'',by:'USR-001',rs:[{ok:true,n:'HTTP 200 recibido'},{ok:false,n:'Time-out en el servicio web'}]}],
- defects:[{id:'DEF-501',eid:'EJ-889',cid:'TC-101',resumen:'Excepción NullPointer en cálculo de cuota',sev:'Crítica',est:'Asignado',dev:'USR-002',rec:false}],
- notifs:[{id:1,to:'USR-002',txt:'Se te asignó DEF-501: Excepción NullPointer en cálculo de cuota',f:'2026-09-05 16:31',l:false}],
- seq:{tc:103,ex:889,df:501,nt:1}});
-const load=()=>{try{return JSON.parse(localStorage.getItem('qatcmm2'))||seed()}catch(e){return seed()}};
-let S=load(),tab='panel',pid=S.projects[0].id,edit=null,runCid=null,fq='',fe='',fds='',fdv='';
-const save=()=>{try{localStorage.setItem('qatcmm2',JSON.stringify(S))}catch(e){toast('No hay espacio de almacenamiento; la evidencia pesada no se guardó.')}};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3800)};
-const me=()=>S.users.find(u=>u.id===S.me),role=()=>me()?me().rol:'';
-const CL={Aprobado:'ok',APROBADA:'ok',Resuelto:'ok',Cerrado:'n',Fallido:'bad',FALLIDA:'bad','Crítica':'bad',Reincidente:'bad','Diseñado':'n',Asignado:'warn','En corrección':'warn',Alta:'warn',Media:'info',Baja:'n'};
-const tag=e=>`<span class="tag t-${CL[e]||'n'}">${esc(e)}</span>`;
-const cname=id=>{const c=S.cases.find(x=>x.id===id);return c?c.titulo:id};
-const uname=id=>(S.users.find(u=>u.id===id)||{}).nombre||'—';
-const pcases=()=>S.cases.filter(c=>c.pid===pid);
-const openDef=()=>S.defects.filter(d=>d.est!=='Cerrado'&&pcases().some(c=>c.id===d.cid));
-const notify=(to,txt)=>{if(to)S.notifs.push({id:++S.seq.nt,to,txt,f:now(),l:false})};
 const ro=()=>role()==='dev'?'<div class="ro">Tu perfil de Desarrollador permite consultar los casos y actualizar el estado de los defectos que te asignan.</div>':'';
 const projSel=()=>`<label>Proyecto<select onchange="pid=this.value;edit=null;runCid=null;go()">${S.projects.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></label>`;
-const modal=h=>{const d=$('#dlg');d.innerHTML=h+'<div class="row"><button class="b" onclick="dlg.close()">Cerrar</button></div>';if(!d.open)d.showModal()};
 
 function kpis(){const cs=pcases(),ap=cs.filter(c=>c.est==='Aprobado').length,fa=cs.filter(c=>c.est==='Fallido').length;
  $('#kpis').innerHTML=[[cs.length,'Casos de prueba',''],[ap,'Aprobados','k-ok'],[fa,'Fallidos','k-bad'],[openDef().length,'Defectos abiertos',''],[(cs.length?Math.round(ap/cs.length*100):0)+'%','Cobertura aprobada','']].map(k=>`<div class="kpi ${k[2]}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}
@@ -146,7 +116,6 @@ const A={casos:drawCases};
 function go(){document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));kpis();
  const u=S.notifs.filter(n=>n.to===S.me&&!n.l).length;$('#nb').textContent=u||'';
  $('#view').innerHTML=V[tab]();if(A[tab])A[tab]()}
-function boot(){$('#login').style.display=S.me?'none':'flex';if(S.me){$('#wn').innerHTML=`<b>${esc(me().nombre)}</b>${role()==='qa'?'Analista QA':'Desarrollador'}`;go()}}
 function login(){const u=S.users.find(x=>x.email===$('#le').value.trim().toLowerCase()&&x.pass===$('#lp').value);
  if(!u){$('#lerr').textContent='Correo o clave incorrectos. Usa una de las cuentas de ejemplo.';return}
  $('#lerr').textContent='';S.me=u.id;tab=u.rol==='dev'?'defe':'panel';save();boot()}
@@ -167,8 +136,6 @@ function dupCase(id){const c=JSON.parse(JSON.stringify(S.cases.find(x=>x.id===id
 function askDel(id){modal(`<h2>Eliminar ${id}</h2><p>¿Seguro que quieres eliminar <b>${esc(cname(id))}</b>? Esta acción no se puede deshacer.</p><div class="row"><button class="b p" onclick="delCase('${id}')">Sí, eliminar</button></div>`)}
 function delCase(id){if(S.execs.some(e=>e.cid===id)){dlg.close();return toast('No se puede eliminar: el caso tiene ejecuciones registradas.')}
  S.cases=S.cases.filter(c=>c.id!==id);if(edit===id)edit=null;save();dlg.close();toast('Caso '+id+' eliminado.');go()}
-const readEv=f=>new Promise(r=>{if(!f||!/^image\//.test(f.type))return r('');const fr=new FileReader();fr.onerror=()=>r('');
- fr.onload=()=>{const im=new Image();im.onerror=()=>r('');im.onload=()=>{const k=Math.min(1,720/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.72))};im.src=fr.result};fr.readAsDataURL(f)});
 async function finish(){
  const c=S.cases.find(x=>x.id===runCid),rs=c.steps.map((s,i)=>({ok:$('#st'+i).value==='ok',n:$('#so'+i).value.trim()})),bad=rs.map((r,i)=>r.ok?-1:i).filter(i=>i>=0),ob=$('#ob').value.trim();
  if(bad.length&&!ob)return toast('Describe el fallo en Observaciones antes de finalizar.');
@@ -194,13 +161,14 @@ function addCom(id){const t=$('#ctx').value.trim();if(!t)return toast('Escribe e
  const d=S.defects.find(x=>x.id===id),e=S.execs.find(x=>x.id===d.eid);(d.com=d.com||[]).push({by:S.me,f:now(),t});
  notify(role()==='dev'?e.by:d.dev,uname(S.me)+' comentó en '+d.id+': '+t.slice(0,60));save();toast('Comentario agregado.');go();viewCom(id)}
 function readAll(){S.notifs.forEach(n=>{if(n.to===S.me)n.l=true});save();go()}
-function dlFile(name,txt){const b=new Blob(['\ufeff'+txt],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function dl(){dlFile('reporte-ejecuciones-'+pid+'.csv',window.CSV);toast('Reporte CSV descargado.')}
 // HU-05: exporta los casos visibles (respeta la búsqueda y el filtro de estado)
 function dlCases(){const q=fq.toLowerCase(),cs=pcases().filter(c=>(!fe||c.est===fe)&&(c.id+' '+c.titulo+' '+c.req).toLowerCase().includes(q));
  if(!cs.length)return toast('No hay casos para exportar con los filtros actuales.');const qt=v=>'"'+String(v).replace(/"/g,'""')+'"';
  dlFile('casos-de-prueba-'+pid+'.csv',['Codigo,Titulo,Requisito,Prioridad,Estado,Version,Pasos'].concat(cs.map(c=>[c.id,qt(c.titulo),c.req,c.pri,c.est,c.ver,qt(c.steps.map((s,i)=>(i+1)+'. '+s.a+' -> '+s.r).join(' / '))].join(','))).join('\n'));
  toast(cs.length+' caso(s) exportado(s) a CSV.')}
+function reset(){S=seed();pid=S.projects[0].id;edit=null;runCid=null;save();toast('Datos de ejemplo restablecidos. Inicia sesión de nuevo.');boot()}
+function boot(){$('#login').style.display=S.me?'none':'flex';if(S.me){$('#wn').innerHTML=`<b>${esc(me().nombre)}</b>${role()==='qa'?'Analista QA':'Desarrollador'}`;go()}}
 // HU-01: el usuario elige el tema y la preferencia se recuerda entre sesiones
 const sysDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
 function applyTheme(){let t=null;try{t=localStorage.getItem('qatcmm-tema')}catch(e){}
@@ -208,7 +176,6 @@ function applyTheme(){let t=null;try{t=localStorage.getItem('qatcmm-tema')}catch
  const dark=t?t==='dark':sysDark();$('#thm').textContent=dark?'Cambiar a modo claro':'Cambiar a modo oscuro'}
 function toggleTheme(){const t=document.documentElement.dataset.theme||(sysDark()?'dark':'light'),n=t==='dark'?'light':'dark';
  try{localStorage.setItem('qatcmm-tema',n)}catch(e){}applyTheme();toast('Tema '+(n==='dark'?'oscuro':'claro')+' aplicado.')}
-function reset(){S=seed();pid=S.projects[0].id;edit=null;runCid=null;save();toast('Datos de ejemplo restablecidos. Inicia sesión de nuevo.');boot()}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{tab=b.dataset.t;edit=null;go()});
 $('#lgo').onclick=login;$('#lp').onkeydown=e=>{if(e.key==='Enter')login()};
 $('#fq1').onclick=()=>{$('#le').value='lizeth@qatcmm.co';$('#lp').value='qa2026'};$('#fq2').onclick=()=>{$('#le').value='juan@qatcmm.co';$('#lp').value='dev2026'};
