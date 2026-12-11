@@ -14,12 +14,14 @@ const seed=()=>({me:null,
  defects:[{id:'DEF-501',eid:'EJ-889',cid:'TC-101',resumen:'Excepción NullPointer en cálculo de cuota',sev:'Crítica',est:'Asignado',dev:'USR-002',rec:false}],
  notifs:[{id:1,to:'USR-002',txt:'Se te asignó DEF-501: Excepción NullPointer en cálculo de cuota',f:'2026-09-05 16:31',l:false}],
  seq:{tc:103,ex:889,df:501,nt:1}});
-const load=()=>{try{return JSON.parse(localStorage.getItem('qatcmm2'))||seed()}catch(e){return seed()}};
+const CLAVE_DATOS='qatcmm2',CLAVE_TEMA='qatcmm-tema';
+const load=()=>{try{return JSON.parse(localStorage.getItem(CLAVE_DATOS))||seed()}catch(e){return seed()}};
 let S=load(),tab='panel',pid=S.projects[0].id,edit=null,runCid=null,fq='',fe='',fds='',fdv='';
-const save=()=>{try{localStorage.setItem('qatcmm2',JSON.stringify(S))}catch(e){toast('No hay espacio de almacenamiento; la evidencia pesada no se guardó.')}};
+const save=()=>{try{localStorage.setItem(CLAVE_DATOS,JSON.stringify(S))}catch(e){toast('No hay espacio de almacenamiento; la evidencia pesada no se guardó.')}};
 const me=()=>S.users.find(u=>u.id===S.me),role=()=>me()?me().rol:'';
 const cname=id=>{const c=S.cases.find(x=>x.id===id);return c?c.titulo:id};
 const uname=id=>(S.users.find(u=>u.id===id)||{}).nombre||'—';
 const pcases=()=>S.cases.filter(c=>c.pid===pid);
 const openDef=()=>S.defects.filter(d=>d.est!=='Cerrado'&&pcases().some(c=>c.id===d.cid));
 const notify=(to,txt)=>{if(to)S.notifs.push({id:++S.seq.nt,to,txt,f:now(),l:false})};
+const casosFiltrados=()=>{const q=fq.toLowerCase();return pcases().filter(c=>(!fe||c.est===fe)&&(c.id+' '+c.titulo+' '+c.req).toLowerCase().includes(q))};

@@ -72,7 +72,7 @@ notif(){
  return `<h1>Notificaciones</h1><p class="sub">Avisos de asignación y cambios de estado de los defectos.</p><div class="card">${ns.map(n=>`<div class="nt ${n.l?'':'n'}">${esc(n.txt)}<br><small>${n.f}</small></div>`).join('')||'<p>No tienes notificaciones.</p>'}
  ${ns.some(n=>!n.l)?'<div class="row"><button class="b" onclick="readAll()">Marcar todas como leídas</button></div>':''}</div>`}};
 
-function drawCases(){const q=fq.toLowerCase(),r=pcases().filter(c=>(!fe||c.est===fe)&&(c.id+' '+c.titulo+' '+c.req).toLowerCase().includes(q)).map(c=>`<tr class="${c.est==='Fallido'?'fail':''}"><td>${c.id}</td><td><b>${esc(c.titulo)}</b><br><small>Requisito ${esc(c.req)} · ${c.steps.length} paso(s)</small></td><td>${tag(c.pri)}</td><td>${tag(c.est)}</td>
+function drawCases(){const r=casosFiltrados().map(c=>`<tr class="${c.est==='Fallido'?'fail':''}"><td>${c.id}</td><td><b>${esc(c.titulo)}</b><br><small>Requisito ${esc(c.req)} · ${c.steps.length} paso(s)</small></td><td>${tag(c.pri)}</td><td>${tag(c.est)}</td>
  <td><details><summary>v${c.ver}</summary><small>${c.hist.map(h=>`v${h.v} · ${h.f} · ${esc(h.n)}`).join('<br>')}</small></details></td>
  <td>${role()==='qa'?`<button class="b" onclick="edit='${c.id}';go()">Editar</button> <button class="b" onclick="dupCase('${c.id}')">Duplicar</button>${S.execs.some(e=>e.cid===c.id)?'':` <button class="b" onclick="askDel('${c.id}')">Eliminar</button>`}`:''}</td></tr>`).join('');
  $('#tbl').innerHTML=`<table><tr><th>Código</th><th>Caso</th><th>Prioridad</th><th>Estado</th><th>Versión</th><th></th></tr>${r||'<tr><td colspan="6">Ningún caso coincide con la búsqueda. Cambia los filtros o crea uno nuevo.</td></tr>'}</table>`}
