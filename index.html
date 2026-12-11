@@ -4,72 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QA-TCMM · Gestión de casos de prueba</title>
-<style>
-:root{--bg:#F8FAFC;--sf:#fff;--ink:#0F172A;--mut:#64748B;--ln:#E2E8F0;--pri:#1E3A8A;--side:#1E3A8A;--zb:#F1F5F9;--ok:#10B981;--bad:#EF4444;--okt:#047857;--okb:#D1FAE5;--badt:#B91C1C;--badb:#FEE2E2;--wt:#B45309;--wb:#FEF3C7;--it:#1E40AF;--ib:#DBEAFE;--nt:#475569;--nb:#E2E8F0;--inp:#fff;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1220;--sf:#131C2E;--ink:#E5E9F2;--mut:#94A3B8;--ln:#26324A;--pri:#3B6FE0;--side:#0A1020;--zb:#17223A;--okt:#6EE7B7;--okb:#0F3B2E;--badt:#FCA5A5;--badb:#4A1D1D;--wt:#FCD34D;--wb:#43330F;--it:#93C5FD;--ib:#1B2E55;--nt:#CBD5E1;--nb:#26324A;--inp:#0B1220;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0B1220;--sf:#131C2E;--ink:#E5E9F2;--mut:#94A3B8;--ln:#26324A;--pri:#3B6FE0;--side:#0A1020;--zb:#17223A;--okt:#6EE7B7;--okb:#0F3B2E;--badt:#FCA5A5;--badb:#4A1D1D;--wt:#FCD34D;--wb:#43330F;--it:#93C5FD;--ib:#1B2E55;--nt:#CBD5E1;--nb:#26324A;--inp:#0B1220;color-scheme:dark}
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}html,body{height:100%}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",Helvetica,Arial,sans-serif}
-.app{display:grid;grid-template-columns:240px 1fr;min-height:100%}
-aside{background:var(--side);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
-.brand{font-weight:700;font-size:20px;padding:0 10px 2px}
-aside small{color:#BFD0F5;padding:0 10px 14px;display:block;line-height:1.3}
-.nav{all:unset;cursor:pointer;padding:9px 12px;border-radius:8px;color:#DCE6FF;border-left:3px solid transparent;display:flex;justify-content:space-between}
-.nav:hover{background:rgba(255,255,255,.1)}
-.nav.on{background:rgba(255,255,255,.18);color:#fff;border-left-color:#93C5FD}
-.bdg{background:var(--bad);color:#fff;border-radius:10px;font-size:12px;padding:0 7px;font-weight:700}
-.bdg:empty{display:none}
-:is(.nav,button,input,select,textarea,summary):focus-visible{outline:2px solid #60A5FA;outline-offset:2px}
-.who{margin-top:auto;padding:12px 10px 0;border-top:1px solid rgba(255,255,255,.2);font-size:13px;color:#DCE6FF}
-.who b{display:block;color:#fff;font-size:14px}
-main{padding:22px 26px;min-width:0}
-h1{font-size:22px;margin:0 0 2px;color:var(--pri)}
-.sub{color:var(--mut);margin:0 0 16px}
-.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.kpi{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:8px 14px;min-width:125px}
-.kpi b{font-size:22px;display:block}.kpi span{color:var(--mut);font-size:13px}
-.k-ok b{color:var(--okt)}.k-bad b{color:var(--badt)}
-.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:16px}
-.card h2{font-size:16px;margin:0 0 10px}
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
-th{color:var(--mut);font-weight:600;font-size:13px}
-tr:nth-child(even) td{background:var(--zb)}
-tr.fail td:first-child{box-shadow:inset 4px 0 var(--bad)}
-small{color:var(--mut)}
-.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.f label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
-.w{grid-column:1/-1}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--inp);border:1px solid var(--ln);border-radius:8px;padding:7px 9px;width:100%}
-textarea{min-height:84px;resize:vertical}
-.b{font:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:8px;padding:7px 13px}
-.b:hover{border-color:var(--mut)}
-.p{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.tag{display:inline-block;padding:1px 10px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
-.t-ok{background:var(--okb);color:var(--okt)}.t-bad{background:var(--badb);color:var(--badt)}.t-warn{background:var(--wb);color:var(--wt)}.t-info{background:var(--ib);color:var(--it)}.t-n{background:var(--nb);color:var(--nt)}
-.bar{height:8px;background:var(--nb);border-radius:4px;width:110px;display:inline-block;margin-right:6px;vertical-align:middle;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ok)}
-.stack{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--nb);margin:8px 0}
-.stack i{display:block}.s-ok{background:var(--ok)}.s-bad{background:var(--bad)}.s-n{background:#94A3B8}
-.step{display:grid;grid-template-columns:1fr 150px;gap:8px 10px;padding:10px 0;border-bottom:1px solid var(--ln)}
-details summary{cursor:pointer;color:var(--pri);font-weight:600}
-pre{background:var(--zb);padding:10px;border-radius:8px;overflow-x:auto;font-size:12.5px;margin:0}
-img.ev{max-width:100%;border:1px solid var(--ln);border-radius:8px;margin-top:6px}
-#toast{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0F172A;color:#fff;padding:10px 16px;border-radius:8px;border-left:4px solid #60A5FA;display:none;max-width:340px;z-index:30}
-.ro{background:var(--ib);color:var(--it);padding:9px 12px;border-radius:8px;margin-bottom:14px;font-size:14px}
-dialog{border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--ink);max-width:640px;width:92%;padding:18px}
-dialog::backdrop{background:rgba(15,23,42,.55)}
-#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
-#login .card{width:100%;max-width:400px;margin:0}
-.nt{padding:10px 0;border-bottom:1px solid var(--ln)}.nt.n{font-weight:600}
-@media (max-width:760px){.app{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;align-items:center}aside small{display:none}.who{margin:0;border:0;padding:0;width:100%}main{padding:16px}.step{grid-template-columns:1fr}}
-@media print{aside,#toast,.noprint{display:none!important}.app{display:block}}
-</style>
+<link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
 <div id="login"><div class="card"><h1>QA-TCMM</h1><p class="sub">Gestión y documentación de casos de prueba. Inicia sesión para continuar.</p>
